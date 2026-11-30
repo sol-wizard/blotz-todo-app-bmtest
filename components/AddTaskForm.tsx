@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { addTodo, type Todo } from "@/lib/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { addTodo } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +24,12 @@ const taskSchema = z.object({
 
 export type TaskFormValues = z.infer<typeof taskSchema>;
 
-export default function AddTaskForm({ onAdd }: { onAdd: (todo: Todo) => void }) {
+export default function AddTaskForm() {
+  const queryClient = useQueryClient();
+  const addTask = useMutation({
+    mutationFn: (values: TaskFormValues) => addTodo(values.title, values.dueDate),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+  });
   const [open, setOpen] = useState(false);
   const [saveError, setSaveError] = useState("");
   const form = useForm<TaskFormValues>({
@@ -35,8 +41,7 @@ export default function AddTaskForm({ onAdd }: { onAdd: (todo: Todo) => void }) 
   async function onSubmit(values: TaskFormValues) {
     setSaveError("");
     try {
-      const newTodo = await addTodo(values.title, values.dueDate);
-      onAdd(newTodo);
+      await addTask.mutateAsync(values);
       form.reset();
       setOpen(false);
     } catch {
