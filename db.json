@@ -1,0 +1,7 @@
+{
+  "todos": [
+    { "id": "1", "title": "Buy milk", "done": false, "dueDate": "2026-12-01" },
+    { "id": "2", "title": "Read the Blotz docs", "done": true, "dueDate": "2026-12-02" },
+    { "id": "3", "title": "Call the dentist", "done": false, "dueDate": "2026-12-05" }
+  ]
+}
