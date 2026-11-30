@@ -9,6 +9,7 @@ const API_URL = "http://localhost:3001/todos";
 
 export async function getAllTodos(): Promise<Todo[]> {
   const res = await fetch(API_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error("Could not load the tasks");
   return res.json();
 }
 
